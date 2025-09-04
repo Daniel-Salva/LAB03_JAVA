@@ -1,0 +1,50 @@
+CREATE DATABASE farmacia;
+USE farmacia;
+
+CREATE TABLE Especialidad (
+    CodEspec INT PRIMARY KEY AUTO_INCREMENT,
+    descripcionEsp VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE TipoMedic (
+    CodTipoMed INT PRIMARY KEY AUTO_INCREMENT,
+    descripcion VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE Medicamento (
+    CodMedicamento INT PRIMARY KEY AUTO_INCREMENT,
+    descripcionMed VARCHAR(100),
+    fechaFabricacion DATE,
+    fechaVencimiento DATE,
+    Presentacion VARCHAR(50),
+    stock INT,
+    precioVentaUni DECIMAL(10,2),
+    precioVentaPres DECIMAL(10,2),
+    Marca VARCHAR(50),
+    CodEspec INT,
+    CodTipoMed INT,
+    FOREIGN KEY (CodEspec) REFERENCES Especialidad(CodEspec),
+    FOREIGN KEY (CodTipoMed) REFERENCES TipoMedic(CodTipoMed)
+);
+
+INSERT INTO Especialidad (descripcionEsp) VALUES ('Cardiología'), ('Neurología'), ('Pediatría');
+INSERT INTO TipoMedic (descripcion) VALUES ('Antibiótico'), ('Analgésico'), ('Vacuna');
+
+INSERT INTO Medicamento (descripcionMed, fechaFabricacion, fechaVencimiento, Presentacion, stock, precioVentaUni, precioVentaPres, Marca, CodEspec, CodTipoMed)
+VALUES
+('Amoxicilina', '2023-01-10', '2025-01-10', 'Caja', 100, 15.00, 140.00, 'Genfar', 1, 1),
+('Ibuprofeno', '2023-02-20', '2024-12-20', 'Frasco', 200, 10.00, 90.00, 'Bayer', 2, 2),
+('Vacuna Influenza', '2023-03-15', '2025-03-15', 'Ampolla', 150, 50.00, 450.00, 'Pfizer', 3, 3);
+
+-- Procedimiento para CallableStatement
+DELIMITER //
+CREATE PROCEDURE FiltrarPorEspecialidad(IN esp VARCHAR(50))
+BEGIN
+    SELECT m.CodMedicamento, m.descripcionMed, e.descripcionEsp
+    FROM Medicamento m
+    INNER JOIN Especialidad e ON m.CodEspec = e.CodEspec
+    WHERE e.descripcionEsp = esp;
+END //
+DELIMITER ;
+select * from medicamento;
+select * from tipomedic;
